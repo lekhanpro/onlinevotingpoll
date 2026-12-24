@@ -1,15 +1,16 @@
 {
     "name": "online-voting-system",
     "version": "1.0.0",
-    "description": "A secure, simple online voting system with one-vote constraint",
+    "description": "Online voting demo with a one-vote constraint",
     "main": "server.js",
     "scripts": {
         "start": "node server.js",
-        "dev": "node server.js",
+        "dev": "node --watch server.js",
+        "test": "node --test",
         "vercel-build": "echo 'Build complete'"
     },
     "engines": {
-        "node": ">=18.x"
+        "node": ">=22"
     },
     "keywords": [
         "voting",
@@ -22,7 +23,9 @@
     "author": "Developer",
     "license": "MIT",
     "dependencies": {
-        "express": "^4.18.2",
-        "cors": "^2.8.5"
+        "express": "^5.3.0"
+    },
+    "devDependencies": {
+        "jsdom": "^31.3.0"
     }
 }

@@ -1,6 +1,9 @@
 # Dependency directories
 node_modules/
 
+# Votes cast on a local server
+data/local-votes.json*
+
 # Environment files
 .env
 .env.local
