@@ -20,9 +20,9 @@
                     <p class="subtitle">Live Results Dashboard</p>
                 </div>
             </div>
-            <button class="btn btn-outline" onclick="window.location.href='/'">
+            <a class="btn btn-outline" href="/">
                 <span>🏠</span> Back to Home
-            </button>
+            </a>
         </header>
 
         <!-- Results Section -->
@@ -30,9 +30,14 @@
             <div class="results-header">
                 <h2>📊 Live Election Results</h2>
                 <p class="last-updated">Last updated: <span id="lastUpdated">-</span></p>
-                <button class="btn btn-secondary btn-sm" onclick="loadResults()">
+                <button type="button" class="btn btn-secondary btn-sm" id="refreshBtn">
                     <span>🔄</span> Refresh
                 </button>
+            </div>
+
+            <div id="errorMessage" class="error-message hidden" role="alert">
+                <span class="error-icon">⚠️</span>
+                <span class="error-text"></span>
             </div>
 
             <!-- Total Votes -->
@@ -40,7 +45,7 @@
                 <div class="total-votes-icon">🗳️</div>
                 <div class="total-votes-info">
                     <span class="total-label">Total Votes Cast</span>
-                    <span class="total-count" id="totalVotes">0</span>
+                    <span class="total-count" id="totalVotes">-</span>
                 </div>
             </div>
 
@@ -75,83 +80,11 @@
         <!-- Footer -->
         <footer class="footer">
             <p>&copy; 2024 Election Commission - Online Voting System</p>
-            <p class="footer-note">All Rights Reserved</p>
+            <p class="footer-note">Demo project. Not a real election or an official website.</p>
         </footer>
     </div>
 
     <script src="app.js"></script>
-    <script>
-        // Load results on page load
-        loadResults();
-
-        async function loadResults() {
-            try {
-                const response = await fetch('/api/results');
-                const data = await response.json();
-
-                if (data.success) {
-                    displayResults(data);
-                }
-            } catch (error) {
-                console.error('Error loading results:', error);
-            }
-        }
-
-        function displayResults(data) {
-            // Update total votes
-            document.getElementById('totalVotes').textContent = data.totalVotes;
-            document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
-
-            // Sort results by votes (descending)
-            const sortedResults = [...data.results].sort((a, b) => b.votes - a.votes);
-
-            // Update chart
-            const chartContainer = document.getElementById('resultsChart');
-            chartContainer.innerHTML = sortedResults.map((candidate, index) => `
-                <div class="result-bar-container">
-                    <div class="result-candidate">
-                        <span class="result-rank">#${index + 1}</span>
-                        <span class="result-symbol">${candidate.symbol}</span>
-                        <div class="result-info">
-                            <span class="result-name">${candidate.name}</span>
-                            <span class="result-party">${candidate.party}</span>
-                        </div>
-                    </div>
-                    <div class="result-bar-wrapper">
-                        <div class="result-bar" style="width: ${candidate.percentage}%">
-                            <span class="result-votes">${candidate.votes} votes</span>
-                        </div>
-                        <span class="result-percentage">${candidate.percentage}%</span>
-                    </div>
-                </div>
-            `).join('');
-
-            // Update table
-            const tableBody = document.getElementById('resultsTableBody');
-            tableBody.innerHTML = sortedResults.map((candidate, index) => `
-                <tr class="${index === 0 ? 'leading' : ''}">
-                    <td><span class="rank-badge ${index === 0 ? 'gold' : index === 1 ? 'silver' : index === 2 ? 'bronze' : ''}">${index + 1}</span></td>
-                    <td>
-                        <div class="candidate-cell">
-                            <span class="symbol">${candidate.symbol}</span>
-                            <span>${candidate.name}</span>
-                        </div>
-                    </td>
-                    <td>${candidate.party}</td>
-                    <td><strong>${candidate.votes}</strong></td>
-                    <td>
-                        <div class="percentage-cell">
-                            <div class="mini-bar" style="width: ${candidate.percentage}%"></div>
-                            <span>${candidate.percentage}%</span>
-                        </div>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        // Auto-refresh every 10 seconds
-        setInterval(loadResults, 10000);
-    </script>
 </body>
 
 </html>

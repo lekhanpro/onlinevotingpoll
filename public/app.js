@@ -6,6 +6,15 @@
 // API Base URL - empty for same-origin requests
 const API_BASE = '';
 
+/**
+ * Escape text for use inside an HTML template
+ */
+function escapeHtml(value) {
+    const element = document.createElement('div');
+    element.textContent = value;
+    return element.innerHTML;
+}
+
 // ==================== SESSION MANAGEMENT ====================
 
 /**
@@ -48,8 +57,6 @@ async function handleLogin(event) {
 
     const voterIdInput = document.getElementById('voterId');
     const loginBtn = document.getElementById('loginBtn');
-    const errorMessage = document.getElementById('errorMessage');
-    const errorText = errorMessage.querySelector('.error-text');
 
     const voterId = voterIdInput.value.trim().toUpperCase();
 
@@ -125,6 +132,9 @@ function hideError() {
 // Store selected candidate info
 let selectedCandidate = null;
 
+// True while a vote is being sent
+let submittingVote = false;
+
 /**
  * Load candidates from server
  */
@@ -163,53 +173,54 @@ function displayCandidates(candidates) {
     const candidatesList = document.getElementById('candidatesList');
 
     candidatesList.innerHTML = candidates.map((candidate, index) => `
-        <div class="candidate-row" data-id="${candidate.id}">
+        <div class="candidate-row">
             <div class="candidate-info">
                 <div class="candidate-serial">${index + 1}</div>
-                <div class="candidate-symbol">${candidate.symbol}</div>
+                <div class="candidate-symbol">${escapeHtml(candidate.symbol)}</div>
                 <div class="candidate-details">
-                    <h4>${candidate.name}</h4>
-                    <p>${candidate.party}</p>
+                    <h4>${escapeHtml(candidate.name)}</h4>
+                    <p>${escapeHtml(candidate.party)}</p>
                 </div>
             </div>
             <div class="vote-button-container">
-                <button class="btn btn-vote" onclick="selectCandidate(${candidate.id}, '${candidate.name}', '${candidate.party}', '${candidate.symbol}')">
-                    VOTE
-                </button>
+                <button type="button" class="btn btn-vote">VOTE</button>
             </div>
         </div>
     `).join('');
+
+    candidatesList.querySelectorAll('.btn-vote').forEach((button, index) => {
+        button.setAttribute('aria-label', `Vote for ${candidates[index].name}`);
+        button.addEventListener('click', () => selectCandidate(candidates[index]));
+    });
 }
 
 /**
  * Select a candidate and show confirmation modal
  */
-function selectCandidate(id, name, party, symbol) {
-    selectedCandidate = { id, name, party, symbol };
+function selectCandidate(candidate) {
+    selectedCandidate = candidate;
 
     // Update modal content
-    document.getElementById('modalSymbol').textContent = symbol;
-    document.getElementById('modalCandidateName').textContent = name;
-    document.getElementById('modalPartyName').textContent = party;
+    document.getElementById('modalSymbol').textContent = candidate.symbol;
+    document.getElementById('modalCandidateName').textContent = candidate.name;
+    document.getElementById('modalPartyName').textContent = candidate.party;
 
     // Show modal
-    document.getElementById('confirmModal').classList.remove('hidden');
+    document.getElementById('confirmModal').showModal();
 }
 
 /**
  * Close the confirmation modal
  */
 function closeModal() {
-    document.getElementById('confirmModal').classList.add('hidden');
-    selectedCandidate = null;
+    document.getElementById('confirmModal').close();
 }
 
 /**
  * Confirm and submit the vote
  */
 async function confirmVote() {
-    if (!selectedCandidate) {
-        closeModal();
+    if (submittingVote) {
         return;
     }
 
@@ -221,7 +232,9 @@ async function confirmVote() {
     }
 
     // Disable confirm button
-    const confirmBtn = document.querySelector('.modal-footer .btn-success');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const confirmBtnContent = confirmBtn.innerHTML;
+    submittingVote = true;
     confirmBtn.disabled = true;
     confirmBtn.innerHTML = '<span class="spinner-small"></span> Recording Vote...';
 
@@ -241,77 +254,197 @@ async function confirmVote() {
 
         if (data.success) {
             // Store vote info for receipt
-            sessionStorage.setItem('votedCandidate', selectedCandidate.name);
+            sessionStorage.setItem('votedCandidate', data.candidateName);
 
             // Redirect to thank you page
             window.location.href = '/thankyou';
-        } else {
-            closeModal();
-            alert(data.message);
+            return;
+        }
 
-            // If already voted, redirect to home
-            if (response.status === 403) {
-                sessionStorage.clear();
-                window.location.href = '/';
-            }
+        closeModal();
+        alert(data.message);
+
+        // If already voted, redirect to home
+        if (response.status === 403) {
+            sessionStorage.clear();
+            window.location.href = '/';
         }
     } catch (error) {
         console.error('Voting error:', error);
         closeModal();
         alert('Unable to record vote. Please try again.');
     }
+
+    // The vote was not recorded, so let the voter try again
+    submittingVote = false;
+    confirmBtn.disabled = false;
+    confirmBtn.innerHTML = confirmBtnContent;
 }
 
-// ==================== UTILITY FUNCTIONS ====================
+// ==================== RECEIPT ====================
 
 /**
- * Add shake animation keyframes
+ * Show the receipt for the vote that was just cast
  */
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes shake {
-        0%, 100% { transform: translateX(0); }
-        10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
-        20%, 40%, 60%, 80% { transform: translateX(5px); }
-    }
-    
-    .spinner-small {
-        display: inline-block;
-        width: 16px;
-        height: 16px;
-        border: 2px solid rgba(255,255,255,0.3);
-        border-top-color: white;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-    }
-    
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
-`;
-document.head.appendChild(style);
+function loadReceipt() {
+    const votedCandidate = sessionStorage.getItem('votedCandidate');
 
-// ==================== EVENT LISTENERS ====================
-
-// Close modal when clicking outside
-document.addEventListener('click', (event) => {
-    const modal = document.getElementById('confirmModal');
-    if (modal && event.target === modal) {
-        closeModal();
+    if (!votedCandidate) {
+        // No vote was just cast, so there is nothing to confirm
+        window.location.href = '/';
+        return;
     }
-});
 
-// Close modal with Escape key
-document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-        closeModal();
-    }
-});
+    document.getElementById('receiptVoterId').textContent = sessionStorage.getItem('voterId');
+    document.getElementById('receiptCandidate').textContent = votedCandidate;
+    document.getElementById('receiptTime').textContent = new Date().toLocaleString();
 
-// Prevent going back after voting
-if (window.location.pathname === '/thankyou') {
+    // Clear session
+    sessionStorage.clear();
+
+    // Prevent going back after voting
     history.pushState(null, null, location.href);
     window.onpopstate = function () {
         history.go(1);
     };
+}
+
+// ==================== RESULTS ====================
+
+/**
+ * Load the current vote counts
+ */
+async function loadResults() {
+    try {
+        const response = await fetch(`${API_BASE}/api/results`);
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error(data.message);
+        }
+        displayResults(data);
+        hideError();
+    } catch (error) {
+        console.error('Error loading results:', error);
+
+        // Stop the first-load spinner, but keep any results already on screen
+        const chart = document.getElementById('resultsChart');
+        if (chart.querySelector('.loading')) {
+            chart.replaceChildren();
+        }
+        if (document.getElementById('errorMessage').classList.contains('hidden')) {
+            showError('Unable to load the latest results. Trying again every 10 seconds.');
+        }
+    }
+}
+
+/**
+ * Display vote counts as a chart and a table
+ */
+function displayResults(data) {
+    document.getElementById('totalVotes').textContent = data.totalVotes;
+    document.getElementById('lastUpdated').textContent = new Date().toLocaleString();
+
+    // Sort by votes (descending). Candidates with equal votes share a rank.
+    const sortedResults = [...data.results]
+        .sort((a, b) => b.votes - a.votes)
+        .map(candidate => ({
+            id: candidate.id,
+            name: escapeHtml(candidate.name),
+            party: escapeHtml(candidate.party),
+            symbol: escapeHtml(candidate.symbol),
+            votes: Number(candidate.votes),
+            percentage: Number(candidate.percentage).toFixed(2),
+            rank: 1 + data.results.filter(other => other.votes > candidate.votes).length
+        }));
+
+    // Update chart
+    const chartContainer = document.getElementById('resultsChart');
+    chartContainer.innerHTML = sortedResults.map(candidate => `
+        <div class="result-bar-container">
+            <div class="result-candidate">
+                <span class="result-rank">#${candidate.rank}</span>
+                <span class="result-symbol">${candidate.symbol}</span>
+                <div class="result-info">
+                    <span class="result-name">${candidate.name}</span>
+                    <span class="result-party">${candidate.party}</span>
+                </div>
+            </div>
+            <div class="result-bar-wrapper">
+                <div class="result-bar">
+                    <span class="result-votes">${candidate.votes} ${candidate.votes === 1 ? 'vote' : 'votes'}</span>
+                </div>
+                <span class="result-percentage">${candidate.percentage}%</span>
+            </div>
+        </div>
+    `).join('');
+
+    // Update table. Medals only go to candidates who have votes.
+    const medals = { 1: 'gold', 2: 'silver', 3: 'bronze' };
+    const tableBody = document.getElementById('resultsTableBody');
+    tableBody.innerHTML = sortedResults.map(candidate => `
+        <tr class="${candidate.rank === 1 && candidate.votes > 0 ? 'leading' : ''}">
+            <td><span class="rank-badge ${candidate.votes > 0 ? medals[candidate.rank] ?? '' : ''}">${candidate.rank}</span></td>
+            <td>
+                <div class="candidate-cell">
+                    <span class="symbol">${candidate.symbol}</span>
+                    <span>${candidate.name}</span>
+                </div>
+            </td>
+            <td>${candidate.party}</td>
+            <td><strong>${candidate.votes}</strong></td>
+            <td>
+                <div class="percentage-cell">
+                    <div class="mini-bar"></div>
+                    <span>${candidate.percentage}%</span>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+
+    // The Content-Security-Policy blocks style attributes, so set widths here
+    const bars = chartContainer.querySelectorAll('.result-bar');
+    const miniBars = tableBody.querySelectorAll('.mini-bar');
+    sortedResults.forEach((candidate, index) => {
+        bars[index].style.width = `${candidate.percentage}%`;
+        miniBars[index].style.width = `${candidate.percentage}%`;
+    });
+}
+
+// ==================== PAGE SETUP ====================
+
+// Login page
+document.getElementById('loginForm')?.addEventListener('submit', handleLogin);
+
+// Ballot page
+const confirmModal = document.getElementById('confirmModal');
+if (confirmModal) {
+    document.getElementById('logoutBtn').addEventListener('click', logout);
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    document.getElementById('confirmBtn').addEventListener('click', confirmVote);
+
+    // Close modal when clicking outside. Escape is handled by <dialog>.
+    confirmModal.addEventListener('click', (event) => {
+        if (event.target === confirmModal) {
+            closeModal();
+        }
+    });
+
+    if (checkVoterSession()) {
+        loadCandidates();
+    }
+}
+
+// Thank you page
+if (document.getElementById('receiptVoterId')) {
+    loadReceipt();
+}
+
+// Results page
+if (document.getElementById('resultsChart')) {
+    document.getElementById('refreshBtn').addEventListener('click', loadResults);
+    loadResults();
+
+    // Auto-refresh every 10 seconds
+    setInterval(loadResults, 10000);
 }

@@ -2,7 +2,7 @@
     "version": 2,
     "builds": [
         {
-            "src": "api/**/*.js",
+            "src": "api/index.js",
             "use": "@vercel/node"
         },
         {
@@ -12,8 +12,17 @@
     ],
     "routes": [
         {
+            "src": "/(.*)",
+            "headers": {
+                "Content-Security-Policy": "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+                "Referrer-Policy": "same-origin",
+                "X-Content-Type-Options": "nosniff"
+            },
+            "continue": true
+        },
+        {
             "src": "/api/(.*)",
-            "dest": "/api/$1"
+            "dest": "/api/index.js"
         },
         {
             "src": "/ballot",

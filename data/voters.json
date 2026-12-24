@@ -3,7 +3,7 @@
     {
       "voterId": "VOTER001",
       "name": "Rahul Kumar",
-      "hasVoted": true
+      "hasVoted": false
     },
     {
       "voterId": "VOTER002",

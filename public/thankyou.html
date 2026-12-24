@@ -64,9 +64,9 @@
 
                 <div class="thankyou-actions">
                     <p class="action-text">You may now close this window</p>
-                    <button class="btn btn-primary" onclick="goToResults()">
+                    <a class="btn btn-primary" href="/results">
                         <span>📊</span> View Live Results
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -84,32 +84,11 @@
         <!-- Footer -->
         <footer class="footer">
             <p>&copy; 2024 Election Commission - Online Voting System</p>
-            <p class="footer-note">All Rights Reserved</p>
+            <p class="footer-note">Demo project. Not a real election or an official website.</p>
         </footer>
     </div>
 
     <script src="app.js"></script>
-    <script>
-        // Load receipt info
-        loadReceipt();
-
-        function loadReceipt() {
-            const voterId = sessionStorage.getItem('voterId');
-            const voterName = sessionStorage.getItem('voterName');
-            const votedCandidate = sessionStorage.getItem('votedCandidate');
-
-            document.getElementById('receiptVoterId').textContent = voterId || 'N/A';
-            document.getElementById('receiptCandidate').textContent = votedCandidate || 'N/A';
-            document.getElementById('receiptTime').textContent = new Date().toLocaleString();
-
-            // Clear session
-            sessionStorage.clear();
-        }
-
-        function goToResults() {
-            window.location.href = '/results';
-        }
-    </script>
 </body>
 
 </html>
