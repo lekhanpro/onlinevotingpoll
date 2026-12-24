@@ -90,6 +90,7 @@ test('bad requests get a JSON error and record nothing', async (t) => {
         ['/api/vote', { voterId: 'NOBODY', candidateId: 1 }, 404],
         ['/api/vote', { voterId: 'VOTER001', candidateId: 99 }, 404],
         ['/api/vote', { voterId: 'VOTER001', candidateId: '1abc' }, 404],
+        ['/api/vote', { voterId: 'VOTER001', candidateId: [1] }, 400],
         ['/api/unknown', {}, 404]
     ];
     for (const [url, body, status] of cases) {
