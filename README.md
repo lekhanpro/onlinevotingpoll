@@ -1,24 +1,26 @@
 # 🗳️ Online Voting System
 
-A secure, simple online voting system that simulates an Electronic Voting Machine (EVM). Built with Node.js, Express, and vanilla JavaScript.
+A simple online voting demo that simulates an Electronic Voting Machine (EVM). Built with Node.js, Express, and vanilla JavaScript.
 
-![Voting System](https://img.shields.io/badge/Status-Live-green) ![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black)
+> **Demo only.** Anyone who types a Voter ID can vote with it, so do not use this for a real election. The voters and candidates are sample data.
+
+Live demo: https://onlinevotingpoll.vercel.app
 
 ## ✨ Features
 
-- **User Login** - Voters authenticate using unique Voter IDs
+- **Voter Login** - Voters enter a unique Voter ID
 - **One-Vote Constraint** - System prevents duplicate voting
 - **EVM-Style Ballot** - Clean layout with candidates and vote buttons
 - **Confirmation Modal** - Voters confirm before casting vote
-- **Vote Recording** - Votes saved to database
-- **Live Results** - Real-time vote count dashboard
+- **Vote Recording** - Votes saved to a JSON file locally, or kept in memory on Vercel
+- **Live Results** - Vote count dashboard that refreshes every 10 seconds
 - **Responsive Design** - Works on desktop and mobile
 
 ## 🚀 Deploy to Vercel
 
 ### One-Click Deploy
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/YOUR_USERNAME/online-voting-poll)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/lekhanpro/onlinevotingpoll)
 
 ### Manual Deploy
 
@@ -34,7 +36,7 @@ A secure, simple online voting system that simulates an Electronic Voting Machin
 
 3. **Deploy**
    ```bash
-   cd "online voting poll"
+   cd onlinevotingpoll
    vercel
    ```
 
@@ -42,51 +44,40 @@ A secure, simple online voting system that simulates an Electronic Voting Machin
 
 ## 💻 Run Locally
 
+Needs Node.js 22 or newer.
+
 ```bash
-# Clone the repository
-git clone <your-repo-url>
-
-# Navigate to project
-cd "online voting poll"
-
-# Install dependencies
+git clone https://github.com/lekhanpro/onlinevotingpoll.git
+cd onlinevotingpoll
 npm install
-
-# Start the server
 npm start
-
-# Open browser
-# Navigate to http://localhost:3000
 ```
+
+Then open http://localhost:3000. Set the `PORT` environment variable to use another port.
+
+Votes are saved in `data/local-votes.json`, which git ignores. Stop the server and delete that file to start a new election.
+
+## ✅ Run the Tests
+
+```bash
+npm test
+```
+
+The tests cover the API, the scripts on each page, and the routes in `vercel.json`.
 
 ## 🧪 Test Voter IDs
 
-Use any of these sample voter IDs to test:
-
-| Voter ID | Name | Status |
-|----------|------|--------|
-| VOTER001 | Rahul Kumar | Already Voted |
-| VOTER002 | Priya Sharma | Already Voted |
-| VOTER003 | Amit Singh | Available ✅ |
-| VOTER004 | Sneha Patel | Available ✅ |
-| VOTER005 | Vijay Reddy | Available ✅ |
-| VOTER006 | Anita Desai | Available ✅ |
-| VOTER007 | Rajesh Gupta | Available ✅ |
-| VOTER008 | Meera Iyer | Available ✅ |
-| VOTER009 | Suresh Nair | Already Voted |
-| VOTER010 | Kavita Joshi | Available ✅ |
+Use any ID from `VOTER001` to `VOTER030`. Each one can vote once per election. The full list is in `data/voters.json`.
 
 ## 📁 Project Structure
 
 ```
-online voting poll/
-├── api/                    # Vercel Serverless Functions
-│   ├── _data.js           # Shared data store
-│   ├── login.js           # POST /api/login
-│   ├── candidates.js      # GET /api/candidates
-│   ├── vote.js            # POST /api/vote
-│   ├── results.js         # GET /api/results
-│   └── check-voted.js     # GET /api/check-voted
+onlinevotingpoll/
+├── api/
+│   └── index.js           # Vercel function that serves every /api route
+├── lib/
+│   ├── api.js             # API routes, shared by Vercel and the local server
+│   └── store.js           # Voters, candidates and the one-vote rule
 ├── public/                 # Static files
 │   ├── index.html         # Login page
 │   ├── ballot.html        # Voting interface
@@ -94,9 +85,10 @@ online voting poll/
 │   ├── results.html       # Results dashboard
 │   ├── style.css          # All styling
 │   └── app.js             # Client-side logic
-├── data/                   # Local JSON database (for dev)
+├── data/                   # Starting data for a new election
 │   ├── voters.json
 │   └── candidates.json
+├── test/                   # Tests (node --test)
 ├── server.js              # Express server (local dev)
 ├── vercel.json            # Vercel configuration
 ├── package.json
@@ -115,11 +107,10 @@ online voting poll/
 
 ## ⚠️ Important Notes
 
-> **Note:** This demo uses in-memory storage for Vercel deployment. In production, you should:
-> - Use a real database (MongoDB, Supabase, Vercel KV, etc.)
+> **Note:** On Vercel the votes are kept in the memory of one function instance. They reset whenever Vercel starts a new instance, and two instances running at the same time count separately. For real use you would need to:
+> - Use a real database
 > - Implement proper authentication
 > - Add rate limiting
-> - Use HTTPS
 
 ## 🎨 Design
 
