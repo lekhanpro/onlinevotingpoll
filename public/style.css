@@ -14,7 +14,8 @@
     --success: #4caf50;
     --success-light: #81c784;
     --warning: #ff9800;
-    --error: #f44336;
+    --error: #c62828;
+    --success-text: #2e7d32;
     
     /* Neutral Colors */
     --white: #ffffff;
@@ -97,10 +98,6 @@ body {
 
 .emblem {
     font-size: 2.5rem;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
 }
 
 .title-section h1 {
@@ -174,7 +171,7 @@ body {
 }
 
 .btn-success {
-    background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+    background: linear-gradient(135deg, #388e3c 0%, var(--success-text) 100%);
     color: var(--white);
 }
 
@@ -200,7 +197,7 @@ body {
 }
 
 .btn-vote {
-    background: linear-gradient(135deg, var(--success) 0%, #2e7d32 100%);
+    background: linear-gradient(135deg, #388e3c 0%, var(--success-text) 100%);
     color: var(--white);
     font-weight: 600;
     padding: 12px 30px;
@@ -306,12 +303,12 @@ body {
 }
 
 .input-wrapper input::placeholder {
-    color: var(--gray-400);
+    color: var(--gray-600);
 }
 
 .hint {
     font-size: 0.8rem;
-    color: var(--gray-500);
+    color: var(--gray-600);
 }
 
 .error-message {
@@ -555,7 +552,7 @@ body {
 
 .evm-serial {
     font-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--gray-600);
     font-family: 'Consolas', monospace;
 }
 
@@ -575,31 +572,21 @@ body {
 }
 
 /* ==================== MODAL ==================== */
-.modal-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1000;
-    backdrop-filter: blur(5px);
-}
-
-.modal-overlay.hidden {
-    display: none;
-}
-
 .modal {
+    margin: auto;
+    border: none;
+    color: inherit;
     background: var(--white);
     border-radius: var(--radius-xl);
     width: 90%;
     max-width: 450px;
     box-shadow: var(--shadow-xl);
     animation: modalSlide 0.3s ease;
+}
+
+.modal::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
 }
 
 @keyframes modalSlide {
@@ -656,7 +643,7 @@ body {
 
 .warning-text {
     font-size: 0.875rem;
-    color: var(--warning);
+    color: #b34700;
 }
 
 .modal-footer {
@@ -736,7 +723,7 @@ body {
 
 .thankyou-title {
     font-size: 2rem;
-    color: var(--success);
+    color: var(--success-text);
     margin-bottom: 15px;
 }
 
@@ -796,7 +783,7 @@ body {
 }
 
 .status-success {
-    color: var(--success);
+    color: var(--success-text);
 }
 
 .thankyou-actions {
@@ -806,7 +793,7 @@ body {
 }
 
 .action-text {
-    color: var(--gray-500);
+    color: var(--gray-600);
     font-size: 0.875rem;
 }
 
@@ -859,8 +846,12 @@ body {
 }
 
 .last-updated {
-    color: var(--gray-500);
+    color: var(--gray-600);
     font-size: 0.875rem;
+}
+
+.results-container .error-message {
+    margin-bottom: 30px;
 }
 
 .total-votes-card {
@@ -891,6 +882,10 @@ body {
     font-weight: 700;
 }
 
+.results-chart:empty {
+    display: none;
+}
+
 .results-chart {
     background: var(--white);
     border-radius: var(--radius-lg);
@@ -916,7 +911,7 @@ body {
 
 .result-rank {
     font-weight: 700;
-    color: var(--gray-500);
+    color: var(--gray-600);
     min-width: 30px;
 }
 
@@ -936,7 +931,7 @@ body {
 
 .result-party {
     font-size: 0.8rem;
-    color: var(--gray-500);
+    color: var(--gray-600);
 }
 
 .result-bar-wrapper {
@@ -972,7 +967,8 @@ body {
 .results-table-container {
     background: var(--white);
     border-radius: var(--radius-lg);
-    overflow: hidden;
+    overflow-x: auto;
+    margin-bottom: 30px;
     box-shadow: var(--shadow-md);
 }
 
@@ -1054,7 +1050,7 @@ body {
 .loading {
     text-align: center;
     padding: 40px;
-    color: var(--gray-500);
+    color: var(--gray-600);
 }
 
 .spinner {
@@ -1071,6 +1067,22 @@ body {
     to {
         transform: rotate(360deg);
     }
+}
+
+.spinner-small {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: var(--white);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+    20%, 40%, 60%, 80% { transform: translateX(5px); }
 }
 
 /* ==================== FOOTER ==================== */
@@ -1091,6 +1103,17 @@ body {
 /* ==================== UTILITIES ==================== */
 .hidden {
     display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    ::backdrop {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 /* ==================== RESPONSIVE DESIGN ==================== */
@@ -1148,7 +1171,6 @@ body {
 
     .modal {
         width: 95%;
-        margin: 10px;
     }
 
     .candidate-info {
@@ -1159,5 +1181,15 @@ body {
     .total-votes-card {
         flex-direction: column;
         text-align: center;
+    }
+
+    /* Leaves room for the percentage; the chart above already shows the bars */
+    .mini-bar {
+        display: none;
+    }
+
+    .results-table th,
+    .results-table td {
+        padding: 10px 6px;
     }
 }

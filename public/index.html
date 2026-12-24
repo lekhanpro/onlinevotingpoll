@@ -48,7 +48,7 @@
                         <small class="hint">Your unique voter identification number</small>
                     </div>
 
-                    <div id="errorMessage" class="error-message hidden">
+                    <div id="errorMessage" class="error-message hidden" role="alert">
                         <span class="error-icon">⚠️</span>
                         <span class="error-text"></span>
                     </div>
@@ -61,7 +61,7 @@
 
                 <div class="card-footer">
                     <p class="security-note">
-                        <span>🔒</span> Your vote is secure and confidential
+                        <span>🔒</span> Your vote is counted without your Voter ID
                     </p>
                 </div>
             </div>
@@ -73,7 +73,7 @@
                     <ul>
                         <li>Enter your valid Voter ID to login</li>
                         <li>You can vote only once</li>
-                        <li>Your vote is secret and secure</li>
+                        <li>This is a demo, so Voter IDs are not checked against a real person</li>
                         <li>Make sure to confirm your selection</li>
                     </ul>
                 </div>
@@ -95,13 +95,10 @@
         <!-- Footer -->
         <footer class="footer">
             <p>&copy; 2024 Election Commission - Online Voting System</p>
-            <p class="footer-note">All Rights Reserved</p>
+            <p class="footer-note">Demo project. Not a real election or an official website.</p>
         </footer>
     </div>
 
     <script src="app.js"></script>
-    <script>
-        document.getElementById('loginForm').addEventListener('submit', handleLogin);
-    </script>
 </body>
 </html>
